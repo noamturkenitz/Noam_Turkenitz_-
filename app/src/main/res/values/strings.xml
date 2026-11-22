@@ -10,5 +10,14 @@
     <string name="tbc">toBeContinued</string>
     <string name="beingIsraeli">להיות ישראלי:</string>
     <string name="btnAnthemText">Click for the National Anthem</string>
+
+    <string name="user_name">ישראל ישראלי</string>
+    <string name="send_message">שלח הודעה</string>
+    <string name="follow">עקוב</string>
+    <string name="following">במעקב</string>
+    <string name="opening_chat">פותח צ\'אט...</string>
+    <string name="started_following">התחלת לעקוב!</string>
+    <string name="sentMessage">נשלחה הודעה\n</string>
+
 </resources>
 

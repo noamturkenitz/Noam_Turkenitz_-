@@ -1,9 +1,12 @@
 package com.katza.noamapplication;
 
+import static android.view.View.INVISIBLE;
+
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.Switch;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -14,9 +17,12 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
-    Button btnHistory;
-    Button btnAnthem;
-    Switch swButton;
+
+    //Switch swButton;
+    TextView tvUserName;
+
+    Button btnFollow;
+    Button btnSendMessage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,13 +35,18 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return insets;
 
         });
-        btnHistory = findViewById(R.id.btnHistory);
-        btnHistory.setOnClickListener(this);
 
-        btnAnthem = findViewById(R.id.btnAnthem);
-        btnAnthem.setOnClickListener(this);
+        tvUserName = findViewById(R.id.tvUserName);
+        tvUserName.setOnClickListener(this);
 
-       // swButton=findViewById(R.id.swButton);
+        btnFollow = findViewById(R.id.btnFollow);
+        btnFollow.setOnClickListener(this);
+
+        btnSendMessage = findViewById(R.id.btnSendMessage);
+        btnSendMessage.setOnClickListener(this);
+
+        //swButton = findViewById(R.id.swButton);
+         //swButton.setOnCheckedChangeListener(this);
 
 
     }
@@ -43,10 +54,20 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     @Override
     public void onClick(View view) {
         int viewId = view.getId();
+        if (viewId == R.id.btnSendMessage) {
+          btnSendMessage.setText(R.string.sentMessage);
+            Toast.makeText(this, R.string.opening_chat, Toast.LENGTH_SHORT).show();
+        } else if (viewId == R.id.btnFollow) {
+            Toast.makeText(this, R.string.started_following, Toast.LENGTH_SHORT).show();
+            btnFollow.setText(R.string.following);
 
-        if (viewId == R.id.btnHistory)
-            Toast.makeText(this, "toBeContinued", Toast.LENGTH_SHORT).show();
-        else if(viewId==R.id.btnAnthem)
-            Toast.makeText(this, "the Tikvah", Toast.LENGTH_SHORT).show();
+        } /*else if (swButton == viewId) {
+            btnAnthem.setVisibility(INVISIBLE);
+            Toast.makeText(this, "true", Toast.LENGTH_SHORT).show();
+            btnHistory.setVisibility(INVISIBLE);
+            Toast.makeText(this, "true", Toast.LENGTH_SHORT).show();
+            */
+        }
     }
-}
+//}
+
