@@ -35,7 +35,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return insets;
 
         });
-
+int num= (int) (Math.random()*100);
         tvUserName = findViewById(R.id.tvUserName);
         tvUserName.setOnClickListener(this);
 
