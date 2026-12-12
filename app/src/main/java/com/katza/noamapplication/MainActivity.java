@@ -1,11 +1,11 @@
 package com.katza.noamapplication;
 
-import static android.view.View.INVISIBLE;
-
+import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,29 +18,32 @@ import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity implements View.OnClickListener {
 
+    private static final String TAG = "NoamGuessGame";
+    private static final int MAX_ATTEMPTS = 10;
+    private static final int MIN_NUMBER = 1;
+    private static final int MAX_NUMBER = 100;
 
-    //Switch swButton;
+    // רכיבים קיימים שלך
+    // Switch swButton;
     TextView tvUserName;
-
     Button btnFollow;
     Button btnSendMessage;
 
-    private EditText etMinRange;
-    private EditText etMaxRange;
-    private EditText etGuessInput;
-    private Button btnCheckGuess;
+    // רכיבי המשחק (משימה 2)
+    private Button btnPlus;
+    private Button btnMinus;
+    private Button btnPlus10;
+    private Button btnMinus10;
+    private Button btnCheck;
     private Button btnNewGame;
-    private TextView tvRangeLabel;
-    private TextView tvAttempts;
-    private TextView tvFeedback;
-    private TextView tvHistory;
+    private TextView tvNumber;
+    private TextView tvCounter;
+    private TextView tvMessage;
+    private ImageView ivTrophy;
 
-    private int minRange = 1;
-    private int maxRange = 100;
-    private int secretNumber;
-    private int attemptsCount;
-    private boolean isGameOver;
-    private StringBuilder guessHistory;
+    private int counter;
+    private int randomNumber;
+    private int defaultMessageColor;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,9 +54,9 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
-
         });
-        int num = (int) (Math.random() * 100);
+
+        // אתחול רכיבים קיימים שלך
         tvUserName = findViewById(R.id.tvUserName);
         tvUserName.setOnClickListener(this);
 
@@ -63,128 +66,137 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         btnSendMessage = findViewById(R.id.btnSendMessage);
         btnSendMessage.setOnClickListener(this);
 
-        //swButton = findViewById(R.id.swButton);
-        //swButton.setOnCheckedChangeListener(this);
+        initGameViews();
+        initGameListeners();
+        newGame();
+    }
 
-        etMinRange = findViewById(R.id.etMinRange);
-        etMaxRange = findViewById(R.id.etMaxRange);
-        etGuessInput = findViewById(R.id.etGuessInput);
-        btnCheckGuess = findViewById(R.id.btnCheckGuess);
+    private void initGameViews() {
+        btnPlus = findViewById(R.id.btnPlus);
+        btnMinus = findViewById(R.id.btnMinus);
+        btnPlus10 = findViewById(R.id.btnPlus10);
+        btnMinus10 = findViewById(R.id.btnMinus10);
+        btnCheck = findViewById(R.id.btnCheck);
         btnNewGame = findViewById(R.id.btnNewGame);
-        tvRangeLabel = findViewById(R.id.tvRangeLabel);
-        tvAttempts = findViewById(R.id.tvAttempts);
-        tvFeedback = findViewById(R.id.tvFeedback);
-        tvHistory = findViewById(R.id.tvHistory);
 
-        btnCheckGuess.setOnClickListener(this);
+        tvNumber = findViewById(R.id.tvNumber);
+        tvCounter = findViewById(R.id.tvCounter);
+        tvMessage = findViewById(R.id.tvMessage);
+        ivTrophy = findViewById(R.id.ivTrophy);
+
+        defaultMessageColor = tvMessage.getCurrentTextColor();
+    }
+
+    private void initGameListeners() {
+        btnPlus.setOnClickListener(this);
+        btnMinus.setOnClickListener(this);
+        btnPlus10.setOnClickListener(this);
+        btnMinus10.setOnClickListener(this);
+        btnCheck.setOnClickListener(this);
         btnNewGame.setOnClickListener(this);
-
-        startNewGame();
     }
 
-    private void updateRangeFromInputs() {
-        int newMin = 1;
-        int newMax = 100;
+    private void newGame() {
+        counter = 0;
+        randomNumber = (int) (Math.random() * 100) + 1; // 1 עד 100
+        Log.d(TAG, "Secret number: " + randomNumber);
 
-        String minText = etMinRange.getText().toString().trim();
-        String maxText = etMaxRange.getText().toString().trim();
+        tvNumber.setText(String.format("%d", 50));
+        tvCounter.setText("מספר ניסיונות: " + counter + " / " + MAX_ATTEMPTS);
+        tvMessage.setText("האם תצליח לנחש?");
+        tvMessage.setTextColor(defaultMessageColor);
 
-        if (!minText.isEmpty()) {
-            newMin = Integer.parseInt(minText);
+        ivTrophy.setVisibility(View.GONE);
+        setGameControlsEnabled(true);
+    }
+
+    private void setGameControlsEnabled(boolean enabled) {
+        btnPlus.setEnabled(enabled);
+        btnMinus.setEnabled(enabled);
+        btnPlus10.setEnabled(enabled);
+        btnMinus10.setEnabled(enabled);
+        btnCheck.setEnabled(enabled);
+    }
+
+    private void changeSelectedNumber(int delta) {
+        int currentNumber = Integer.parseInt(tvNumber.getText().toString());
+        int updatedNumber = currentNumber + delta;
+
+        if (updatedNumber > MAX_NUMBER) {
+            updatedNumber = MAX_NUMBER;
+        } else if (updatedNumber < MIN_NUMBER) {
+            updatedNumber = MIN_NUMBER;
         }
-        if (!maxText.isEmpty()) {
-            newMax = Integer.parseInt(maxText);
-        }
 
-        if (newMin >= newMax) {
-            Toast.makeText(this, "המינימום חייב להיות קטן מהמקסימום. חוזר ל-1 עד 100", Toast.LENGTH_SHORT).show();
-            minRange = 1;
-            maxRange = 100;
+        tvNumber.setText(String.format("%d", updatedNumber));
+    }
+
+    private String getProximityFeedback(int distance) {
+        if (distance <= 5) {
+            return "🔥 רותח";
+        } else if (distance <= 10) {
+            return "☀️ חם";
+        } else if (distance <= 20) {
+            return "💧 קר";
         } else {
-            minRange = newMin;
-            maxRange = newMax;
+            return "❄️ קפוא";
         }
-    }
-
-    private void startNewGame() {
-        updateRangeFromInputs();
-
-        secretNumber = (int) (Math.random() * (maxRange - minRange + 1)) + minRange;
-        attemptsCount = 0;
-        isGameOver = false;
-        guessHistory = new StringBuilder();
-
-        etGuessInput.setText("");
-        etGuessInput.setEnabled(true);
-        btnCheckGuess.setEnabled(true);
-
-        tvRangeLabel.setText("טווח נוכחי: " + minRange + " עד " + maxRange);
-        etGuessInput.setHint("הכנס מספר בין " + minRange + " ל-" + maxRange);
-        tvAttempts.setText("ניסיונות: 0");
-        tvFeedback.setText("");
-        tvHistory.setText("ניחושים קודמים: -");
     }
 
     private void checkGuess() {
-        if (isGameOver) {
+        int currentGuess = Integer.parseInt(tvNumber.getText().toString());
+        counter++;
+        tvCounter.setText("מספר ניסיונות: " + counter + " / " + MAX_ATTEMPTS);
+
+        if (currentGuess == randomNumber) {
+            tvMessage.setText("🏆 כל הכבוד! הצלחת!");
+            tvMessage.setTextColor(Color.parseColor("#16A34A"));
+            ivTrophy.setVisibility(View.VISIBLE);
+            setGameControlsEnabled(false);
             return;
         }
 
-        String guessText = etGuessInput.getText().toString().trim();
-        if (guessText.isEmpty()) {
-            tvFeedback.setText("נא להזין מספר קודם.");
-            return;
-        }
+        String directionText = currentGuess < randomNumber ? "המספר קטן מדי!" : "המספר גדול מדי!";
+        int distance = Math.abs(randomNumber - currentGuess);
+        String proximityText = getProximityFeedback(distance);
 
-        int guess = Integer.parseInt(guessText);
-
-        if (guess < minRange || guess > maxRange) {
-            tvFeedback.setText("המספר חייב להיות בין " + minRange + " ל-" + maxRange + ".");
-            return;
-        }
-
-        attemptsCount++;
-        tvAttempts.setText("ניסיונות: " + attemptsCount);
-
-        if (guessHistory.length() > 0) {
-            guessHistory.append(", ");
-        }
-        guessHistory.append(guess);
-        tvHistory.setText("ניחושים קודמים: " + guessHistory.toString());
-
-        if (guess > secretNumber) {
-            tvFeedback.setText("המספר גדול מדי, נסה מספר קטן יותר ⬇️");
-        } else if (guess < secretNumber) {
-            tvFeedback.setText("המספר קטן מדי, נסה מספר גדול יותר ⬆️");
+        if (counter >= MAX_ATTEMPTS) {
+            tvMessage.setText("נגמרו הניסיונות! המספר שהוגרל היה " + randomNumber + " (" + proximityText + ")");
+            tvMessage.setTextColor(Color.parseColor("#DC2626"));
+            ivTrophy.setVisibility(View.GONE);
+            setGameControlsEnabled(false);
         } else {
-            tvFeedback.setText("כל הכבוד! גילית את המספר הנכון ב-" + attemptsCount + " ניסיונות!");
-            isGameOver = true;
-            btnCheckGuess.setEnabled(false);
-            etGuessInput.setEnabled(false);
+            tvMessage.setText(directionText + " " + proximityText);
+            tvMessage.setTextColor(Color.parseColor("#DC2626"));
         }
-
-        etGuessInput.setText("");
     }
 
     @Override
     public void onClick(View view) {
         int viewId = view.getId();
+
+        // פעולות קיימות שלך
         if (viewId == R.id.btnSendMessage) {
             btnSendMessage.setText(R.string.sentMessage);
             Toast.makeText(this, R.string.opening_chat, Toast.LENGTH_SHORT).show();
         } else if (viewId == R.id.btnFollow) {
             Toast.makeText(this, R.string.started_following, Toast.LENGTH_SHORT).show();
             btnFollow.setText(R.string.following);
-        } else if (viewId == R.id.btnCheckGuess) {
+        }
+
+        // פעולות המשחק (משימה 2)
+        else if (viewId == R.id.btnPlus) {
+            changeSelectedNumber(1);
+        } else if (viewId == R.id.btnMinus) {
+            changeSelectedNumber(-1);
+        } else if (viewId == R.id.btnPlus10) {
+            changeSelectedNumber(10);
+        } else if (viewId == R.id.btnMinus10) {
+            changeSelectedNumber(-10);
+        } else if (viewId == R.id.btnCheck) {
             checkGuess();
         } else if (viewId == R.id.btnNewGame) {
-            startNewGame();
+            newGame();
         }
-        /*else if (swButton == viewId) {
-            btnAnthem.setVisibility(INVISIBLE);
-            Toast.makeText(this, "true", Toast.LENGTH_SHORT).show();
-            btnHistory.setVisibility(INVISIBLE);
-            Toast.makeText(this, "true", Toast.LENGTH_SHORT).show();
-        }*/
     }
 }
