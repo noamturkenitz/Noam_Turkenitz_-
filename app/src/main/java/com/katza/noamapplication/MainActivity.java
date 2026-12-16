@@ -23,13 +23,11 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     private static final int MIN_NUMBER = 1;
     private static final int MAX_NUMBER = 100;
 
-    // רכיבים קיימים שלך
-    // Switch swButton;
+
     TextView tvUserName;
     Button btnFollow;
     Button btnSendMessage;
 
-    // רכיבי המשחק (משימה 2)
     private Button btnPlus;
     private Button btnMinus;
     private Button btnPlus10;
@@ -56,7 +54,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             return insets;
         });
 
-        // אתחול רכיבים קיימים שלך
         tvUserName = findViewById(R.id.tvUserName);
         tvUserName.setOnClickListener(this);
 
@@ -101,7 +98,7 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
         randomNumber = (int) (Math.random() * 100) + 1; // 1 עד 100
         Log.d(TAG, "Secret number: " + randomNumber);
 
-        tvNumber.setText(String.format("%d", 50));
+       /**/ tvNumber.setText(String.format("%d", 50));
         tvCounter.setText("מספר ניסיונות: " + counter + " / " + MAX_ATTEMPTS);
         tvMessage.setText("האם תצליח לנחש?");
         tvMessage.setTextColor(defaultMessageColor);
@@ -175,7 +172,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     public void onClick(View view) {
         int viewId = view.getId();
 
-        // פעולות קיימות שלך
         if (viewId == R.id.btnSendMessage) {
             btnSendMessage.setText(R.string.sentMessage);
             Toast.makeText(this, R.string.opening_chat, Toast.LENGTH_SHORT).show();
@@ -184,7 +180,6 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             btnFollow.setText(R.string.following);
         }
 
-        // פעולות המשחק (משימה 2)
         else if (viewId == R.id.btnPlus) {
             changeSelectedNumber(1);
         } else if (viewId == R.id.btnMinus) {
