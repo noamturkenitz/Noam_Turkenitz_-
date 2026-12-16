@@ -85,12 +85,44 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
     }
 
     private void initGameListeners() {
-        btnPlus.setOnClickListener(this);
-        btnMinus.setOnClickListener(this);
-        btnPlus10.setOnClickListener(this);
-        btnMinus10.setOnClickListener(this);
-        btnCheck.setOnClickListener(this);
-        btnNewGame.setOnClickListener(this);
+        btnPlus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+
+                changeSelectedNumber(1);
+            }
+        });
+        btnMinus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                changeSelectedNumber(-1);
+
+            }
+        });
+        btnPlus10.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                changeSelectedNumber(10);
+            }
+        });
+        btnMinus10.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                changeSelectedNumber(-10);
+            }
+        });
+        btnCheck.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                checkGuess();
+            }
+        });
+        btnNewGame.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                newGame();
+            }
+        });
     }
 
     private void newGame() {
@@ -180,18 +212,5 @@ public class MainActivity extends AppCompatActivity implements View.OnClickListe
             btnFollow.setText(R.string.following);
         }
 
-        else if (viewId == R.id.btnPlus) {
-            changeSelectedNumber(1);
-        } else if (viewId == R.id.btnMinus) {
-            changeSelectedNumber(-1);
-        } else if (viewId == R.id.btnPlus10) {
-            changeSelectedNumber(10);
-        } else if (viewId == R.id.btnMinus10) {
-            changeSelectedNumber(-10);
-        } else if (viewId == R.id.btnCheck) {
-            checkGuess();
-        } else if (viewId == R.id.btnNewGame) {
-            newGame();
-        }
     }
 }
